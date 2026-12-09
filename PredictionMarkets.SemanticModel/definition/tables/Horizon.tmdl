@@ -1,0 +1,28 @@
+table Horizon
+	lineageTag: 5d31059f-23eb-4723-8c3a-881fb95102a6
+
+	column horizon_hours
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 32d65c34-10b1-4589-8981-54cd217de7c9
+		summarizeBy: none
+		sourceColumn: horizon_hours
+
+	column Horizon
+		dataType: string
+		lineageTag: 10d8dc36-e5dd-4cc8-9e51-e5509ca98652
+		summarizeBy: none
+		sourceColumn: Horizon
+		sortByColumn: horizon_hours
+
+	partition Horizon = m
+		mode: import
+		source =
+				let
+				    Source = #table(type table [horizon_hours = Int64.Type, Horizon = text], {{24, "24 hours"}, {168, "7 days"}})
+				in
+				    Source
+
+	annotation PBI_ResultType = Table
+

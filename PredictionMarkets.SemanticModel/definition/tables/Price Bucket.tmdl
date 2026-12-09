@@ -1,0 +1,38 @@
+table 'Price Bucket'
+	lineageTag: f0611c89-2caf-4fdf-b600-c7af4554f999
+
+	column price_bucket
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 311491a3-ef8d-47a4-ada4-7431bfff32cc
+		summarizeBy: none
+		sourceColumn: price_bucket
+
+	column 'Price Bucket'
+		dataType: string
+		lineageTag: 8ce2883c-077f-4330-97ee-6e5b58bbecf8
+		summarizeBy: none
+		sourceColumn: Price Bucket
+		sortByColumn: price_bucket
+
+	column 'Bucket Midpoint'
+		dataType: double
+		formatString: 0%
+		lineageTag: 85b0cbb2-fc31-49a2-b856-3a99c690cb0d
+		summarizeBy: none
+		sourceColumn: Bucket Midpoint
+
+	partition 'Price Bucket' = m
+		mode: import
+		source =
+				let
+				    Base = Table.FromList(List.Numbers(0, 10), Splitter.SplitByNothing(), {"price_bucket"}),
+				    Typed = Table.TransformColumnTypes(Base, {{"price_bucket", Int64.Type}}),
+				    WithLabel = Table.AddColumn(Typed, "Price Bucket", each Text.From([price_bucket] * 10) & "–" & Text.From([price_bucket] * 10 + 10) & "%", type text),
+				    WithMidpoint = Table.AddColumn(WithLabel, "Bucket Midpoint", each [price_bucket] / 10 + 0.05, type number)
+				in
+				    WithMidpoint
+
+	annotation PBI_ResultType = Table
+

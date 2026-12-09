@@ -1,0 +1,177 @@
+table Forecasts
+	lineageTag: cd3a5f68-5b98-4fbe-b1a5-e3d9e45e19b7
+
+	measure 'Forecast Count' = COUNTROWS ( Forecasts )
+		formatString: #,0
+		displayFolder: Volume
+		lineageTag: 4bb85af6-5814-4973-979b-64a31d9ddb4e
+
+	measure 'Market Count' = DISTINCTCOUNT ( Forecasts[market_id] )
+		formatString: #,0
+		displayFolder: Volume
+		lineageTag: 54caabe2-dbd2-43d3-83f0-05225ff1e0fd
+
+	measure 'Average Price' = AVERAGE ( Forecasts[first_outcome_price] )
+		formatString: 0.0%
+		displayFolder: Calibration
+		lineageTag: 0816dc3d-ac42-4689-98b5-ef3d09e4c59c
+
+	measure 'Win Rate' = AVERAGE ( Forecasts[first_outcome_won] )
+		formatString: 0.0%
+		displayFolder: Calibration
+		lineageTag: 2a4f8d64-f44f-460f-b5df-a7b234bf44de
+
+	measure 'Calibration Gap (pts)' = 100 * ( [Win Rate] - [Average Price] )
+		formatString: +0.0;-0.0;0.0
+		displayFolder: Calibration
+		lineageTag: 0942e361-f7b8-4334-9335-918794ba9299
+
+	measure 'Largest Bucket Gap (pts)' = MAXX ( VALUES ( 'Price Bucket'[price_bucket] ), ABS ( [Calibration Gap (pts)] ) )
+		formatString: 0.0
+		displayFolder: Calibration
+		lineageTag: c98abce8-17f8-401e-8927-4bc6e2c5e7ce
+
+	measure 'Calibration Error (pts)' =
+			VAR total = [Forecast Count]
+			RETURN
+			    100
+			        * SUMX (
+			            VALUES ( 'Price Bucket'[price_bucket] ),
+			            DIVIDE ( [Forecast Count], total ) * ABS ( [Win Rate] - [Average Price] )
+			        )
+		formatString: 0.0
+		displayFolder: Calibration
+		lineageTag: 95da9bc0-3e5a-4896-a61d-b45715d6c972
+
+	measure 'Brier Score' = AVERAGE ( Forecasts[squared_error] )
+		formatString: 0.000
+		displayFolder: Accuracy
+		lineageTag: 1eb675b0-8a34-432c-9066-2e66fc56210f
+
+	measure 'Baseline Brier' =
+			VAR baseRate = CALCULATE ( [Win Rate], REMOVEFILTERS ( 'Price Bucket' ) )
+			RETURN baseRate * ( 1 - baseRate )
+		formatString: 0.000
+		displayFolder: Accuracy
+		lineageTag: 7439f1aa-daff-4be8-b11b-a9a6e89dda1b
+
+	measure 'Skill Score' = IF ( NOT ISBLANK ( [Brier Score] ), 1 - DIVIDE ( [Brier Score], [Baseline Brier] ) )
+		formatString: 0.000
+		displayFolder: Accuracy
+		lineageTag: 038ee7a2-7f90-4427-a40a-f03e09f039d4
+
+	measure 'Brier Score (3 months)' = CALCULATE ( [Brier Score], DATESINPERIOD ( 'Date'[Date], MAX ( 'Date'[Date] ), -3, MONTH ) )
+		formatString: 0.000
+		displayFolder: Accuracy over time
+		lineageTag: 57a39208-7d83-454d-bcfe-6dd7d31f0ad6
+
+	measure 'Brier Change vs Prior Month' =
+			VAR thisMonth = [Brier Score]
+			VAR priorMonth = CALCULATE ( [Brier Score], DATEADD ( 'Date'[Date], -1, MONTH ) )
+			RETURN IF ( NOT ISBLANK ( thisMonth ) && NOT ISBLANK ( priorMonth ), thisMonth - priorMonth )
+		formatString: +0.000;-0.000;0.000
+		displayFolder: Accuracy over time
+		lineageTag: f395a581-d007-4cb2-886b-7376c4de215f
+
+	measure 'Category Rank' =
+			IF (
+			    HASONEVALUE ( Markets[Category] ),
+			    RANKX ( ALLSELECTED ( Markets[Category] ), [Calibration Error (pts)], , DESC, DENSE )
+			)
+		formatString: 0
+		displayFolder: Ranking
+		lineageTag: b1e01df7-ff56-49fb-8a27-bd23a2913a5c
+
+	column forecast_id
+		dataType: string
+		isHidden
+		lineageTag: 19879dd0-a0db-4443-827e-2742a59f31a7
+		summarizeBy: none
+		sourceColumn: forecast_id
+
+	column market_id
+		dataType: string
+		isHidden
+		lineageTag: 633ee225-a859-42dd-83b6-256d50fe2473
+		summarizeBy: none
+		sourceColumn: market_id
+
+	column horizon_hours
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 33f7a406-9770-4bb0-a0db-64c52cd8552e
+		summarizeBy: none
+		sourceColumn: horizon_hours
+
+	column priced_at
+		dataType: dateTime
+		formatString: General Date
+		lineageTag: 638a53bb-4ecf-4509-b2c5-ecf4780cf90f
+		summarizeBy: none
+		sourceColumn: priced_at
+
+	column hours_before_close
+		dataType: double
+		formatString: 0.0
+		lineageTag: 9b7553b6-6c41-4687-8445-db12c7def26b
+		summarizeBy: none
+		sourceColumn: hours_before_close
+
+	column first_outcome_price
+		dataType: double
+		formatString: 0.0%
+		lineageTag: bd16bef2-ddbf-4566-8f74-1793d3f583a9
+		summarizeBy: none
+		sourceColumn: first_outcome_price
+
+	column first_outcome_won
+		dataType: int64
+		formatString: 0
+		lineageTag: 8070f367-5ba1-4832-b00a-a93940fd6a62
+		summarizeBy: none
+		sourceColumn: first_outcome_won
+
+	column squared_error
+		dataType: double
+		isHidden
+		lineageTag: d4149909-1a79-4a40-ae91-90a49a4ea16b
+		summarizeBy: none
+		sourceColumn: squared_error
+
+	column price_bucket
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 5429ee59-aab7-4d2d-945d-3adef463f65e
+		summarizeBy: none
+		sourceColumn: price_bucket
+
+	column close_date
+		dataType: dateTime
+		isHidden
+		formatString: Short Date
+		lineageTag: 2241094f-48e0-429b-a341-69491c328a2f
+		summarizeBy: none
+		sourceColumn: close_date
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	partition Forecasts = m
+		mode: import
+		source =
+				let
+				    Source = Databricks.Catalogs(DatabricksHost, DatabricksHttpPath, [Catalog = null, Database = null, EnableAutomaticProxyDiscovery = null]),
+				    Catalog = Source{[Name = "workspace", Kind = "Database"]}[Data],
+				    Schema = Catalog{[Name = "marts", Kind = "Schema"]}[Data],
+				    FctForecasts = Schema{[Name = "fct_forecasts", Kind = "Table"]}[Data],
+				    Kept = Table.SelectColumns(FctForecasts, {"forecast_id", "market_id", "horizon_hours", "priced_at", "hours_before_close", "first_outcome_price", "first_outcome_won", "squared_error", "price_bucket"}),
+				    ToUtc = (value) => if value = null then null else if Value.Is(value, type datetimezone) then DateTimeZone.RemoveZone(DateTimeZone.ToUtc(value)) else DateTime.From(value),
+				    PricedUtc = Table.TransformColumns(Kept, {{"priced_at", ToUtc, type datetime}}),
+				    WithCloseDate = Table.AddColumn(PricedUtc, "close_date", each if [priced_at] = null or [hours_before_close] = null then null else Date.From([priced_at] + #duration(0, 0, 0, Number.Round([hours_before_close] * 3600))), type date),
+				    Typed = Table.TransformColumnTypes(WithCloseDate, {{"forecast_id", type text}, {"market_id", type text}, {"horizon_hours", Int64.Type}, {"hours_before_close", type number}, {"first_outcome_price", type number}, {"first_outcome_won", Int64.Type}, {"squared_error", type number}, {"price_bucket", Int64.Type}})
+				in
+				    Typed
+
+	annotation PBI_ResultType = Table
+

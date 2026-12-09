@@ -1,0 +1,8 @@
+EVALUATE
+SUMMARIZECOLUMNS (
+    Horizon[Horizon],
+    "Brier x1000", ROUND ( [Brier Score] * 1000, 1 ),
+    "Baseline x1000", ROUND ( [Baseline Brier] * 1000, 1 ),
+    "Skill x1000", ROUND ( [Skill Score] * 1000, 1 ),
+    "Win rate x1000", ROUND ( [Win Rate] * 1000, 1 )
+)

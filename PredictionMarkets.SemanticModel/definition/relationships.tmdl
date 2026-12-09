@@ -1,0 +1,16 @@
+relationship forecasts_to_markets
+	fromColumn: Forecasts.market_id
+	toColumn: Markets.market_id
+
+relationship forecasts_to_date
+	fromColumn: Forecasts.close_date
+	toColumn: Date.Date
+
+relationship forecasts_to_horizon
+	fromColumn: Forecasts.horizon_hours
+	toColumn: Horizon.horizon_hours
+
+relationship forecasts_to_price_bucket
+	fromColumn: Forecasts.price_bucket
+	toColumn: 'Price Bucket'.price_bucket
+

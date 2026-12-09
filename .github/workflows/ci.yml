@@ -1,0 +1,71 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: No Databricks workspace address in the files
+        shell: bash
+        run: |
+          set -euo pipefail
+          pattern='dbc-[0-9a-f]{8}-[0-9a-f]{4}|\.azuredatabricks\.net|/sql/1\.0/warehouses/[0-9a-f]{8,}'
+          if git grep -nIE "$pattern"; then
+            echo "::error::A Databricks workspace address is in the files. Put the placeholders back in expressions.tmdl."
+            exit 1
+          fi
+          echo "No workspace address found."
+
+      - name: No Power BI cache or local settings committed
+        shell: bash
+        run: |
+          set -euo pipefail
+          if git ls-files | grep -E '(^|/)\.pbi/(cache\.abf|localSettings\.json)$'; then
+            echo "::error::Power BI's data cache or local settings are committed. They stay out of Git (.gitignore)."
+            exit 1
+          fi
+          echo "No cache or local settings committed."
+
+      - name: TMDL is indented with tabs
+        shell: bash
+        run: |
+          set -euo pipefail
+          if git grep -nE '^ +[^ ]' -- '*.tmdl'; then
+            echo "::error::TMDL lines must be indented with tabs, not spaces."
+            exit 1
+          fi
+          echo "TMDL indentation is tabs."
+
+      - name: Project files are valid JSON
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'EOF'
+          import json
+          import pathlib
+          import subprocess
+          import sys
+
+          files = subprocess.run(["git", "ls-files"], capture_output=True, text=True, check=True).stdout.splitlines()
+          names = [f for f in files if f.endswith((".json", ".pbip", ".pbir", ".pbism")) or f.endswith(".platform")]
+          bad = []
+          for name in names:
+              try:
+                  json.loads(pathlib.Path(name).read_text(encoding="utf-8"))
+              except ValueError as error:
+                  bad.append(f"{name}: {error}")
+          print(f"{len(names)} JSON files checked")
+          if bad:
+              print("\n".join(bad))
+              sys.exit(1)
+          EOF

@@ -1,0 +1,54 @@
+table Date
+	lineageTag: a2acfa89-8000-4824-a4a2-6171f6935cdc
+	dataCategory: Time
+
+	column Date
+		dataType: dateTime
+		isKey
+		formatString: Short Date
+		lineageTag: ea86a82a-367f-443d-92e5-ee86ba50d0b7
+		summarizeBy: none
+		sourceColumn: Date
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column Year
+		dataType: int64
+		formatString: 0
+		lineageTag: bb916b00-5538-4117-9e1a-b2da016a97a2
+		summarizeBy: none
+		sourceColumn: Year
+
+	column 'Month Start'
+		dataType: dateTime
+		formatString: mmm yyyy
+		lineageTag: 0e0da05b-a325-437b-99c1-8ff03b6bda4d
+		summarizeBy: none
+		sourceColumn: Month Start
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column Month
+		dataType: string
+		lineageTag: 07875f94-e085-4fa3-b14e-23e6ee4271ba
+		summarizeBy: none
+		sourceColumn: Month
+		sortByColumn: 'Month Start'
+
+	partition Date = m
+		mode: import
+		source =
+				let
+				    Start = #date(2024, 12, 1),
+				    Finish = #date(2027, 12, 31),
+				    Dates = List.Dates(Start, Duration.Days(Finish - Start) + 1, #duration(1, 0, 0, 0)),
+				    Base = Table.FromList(Dates, Splitter.SplitByNothing(), {"Date"}),
+				    Typed = Table.TransformColumnTypes(Base, {{"Date", type date}}),
+				    WithYear = Table.AddColumn(Typed, "Year", each Date.Year([Date]), Int64.Type),
+				    WithMonthStart = Table.AddColumn(WithYear, "Month Start", each Date.StartOfMonth([Date]), type date),
+				    WithMonth = Table.AddColumn(WithMonthStart, "Month", each Date.ToText([Date], [Format = "MMM yyyy", Culture = "en-US"]), type text)
+				in
+				    WithMonth
+
+	annotation PBI_ResultType = Table
+

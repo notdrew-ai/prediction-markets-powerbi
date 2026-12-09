@@ -1,0 +1,100 @@
+table Markets
+	lineageTag: 181a8f4d-0c56-4cdb-b984-17ab7889eea9
+
+	measure 'Total Volume (USD)' = SUM ( Markets[Final Volume (USD)] )
+		formatString: \$#,0
+		displayFolder: Volume
+		lineageTag: 70a44cf3-c39f-467d-aa9d-b98c3d2860b9
+
+	column market_id
+		dataType: string
+		isHidden
+		lineageTag: a89e1b8b-33ef-404c-9b04-ed4b4a866bd1
+		summarizeBy: none
+		sourceColumn: market_id
+
+	column Question
+		dataType: string
+		lineageTag: 6cebf58c-522c-4310-bf33-c83cf4fe600e
+		summarizeBy: none
+		sourceColumn: Question
+
+	column Category
+		dataType: string
+		lineageTag: b16e773f-232c-466a-96ed-ab8fc95af4c6
+		summarizeBy: none
+		sourceColumn: Category
+
+	column 'Question Type'
+		dataType: string
+		lineageTag: bec251a0-5654-4a76-a60d-9eef581018e3
+		summarizeBy: none
+		sourceColumn: Question Type
+
+	column 'One Winner Event'
+		dataType: boolean
+		lineageTag: 0945b5ac-f8df-461a-89c8-a7e54b1eb048
+		summarizeBy: none
+		sourceColumn: One Winner Event
+
+	column 'Winning Outcome'
+		dataType: string
+		lineageTag: afb8a5c3-72b4-46ed-b483-c40fb2f85412
+		summarizeBy: none
+		sourceColumn: Winning Outcome
+
+	column 'Final Volume (USD)'
+		dataType: double
+		formatString: \$#,0
+		lineageTag: e5446a61-a062-414a-beb6-7c4796886eda
+		summarizeBy: none
+		sourceColumn: Final Volume (USD)
+
+	column 'Closed At (UTC)'
+		dataType: dateTime
+		formatString: General Date
+		lineageTag: e85463ca-391c-4d2c-9562-22c266136d7a
+		summarizeBy: none
+		sourceColumn: Closed At (UTC)
+
+	column event_slug
+		dataType: string
+		isHidden
+		lineageTag: 7188d205-d3cc-460d-8419-cbd1f5c96d13
+		summarizeBy: none
+		sourceColumn: event_slug
+
+	column 'Polymarket Link'
+		dataType: string
+		lineageTag: 8d556111-ae16-435c-8e43-3aa905f31f59
+		dataCategory: WebUrl
+		summarizeBy: none
+		sourceColumn: Polymarket Link
+
+	partition Markets = m
+		mode: import
+		source =
+				let
+				    Source = Databricks.Catalogs(DatabricksHost, DatabricksHttpPath, [Catalog = null, Database = null, EnableAutomaticProxyDiscovery = null]),
+				    Catalog = Source{[Name = "workspace", Kind = "Database"]}[Data],
+				    Schema = Catalog{[Name = "marts", Kind = "Schema"]}[Data],
+				    DimMarkets = Schema{[Name = "dim_markets", Kind = "Table"]}[Data],
+				    FctForecasts = Schema{[Name = "fct_forecasts", Kind = "Table"]}[Data],
+				    Decisive = Table.SelectRows(DimMarkets, each [resolution_type] = "decisive"),
+				    Kept = Table.SelectColumns(Decisive, {"market_id", "question", "event_slug", "is_yes_no", "is_neg_risk", "winning_outcome", "final_volume_usd", "closed_at"}),
+				    ForecastMarkets = Table.RenameColumns(Table.Distinct(Table.SelectColumns(FctForecasts, {"market_id"})), {{"market_id", "forecast_market_id"}}),
+				    WithForecasts = Table.Join(Kept, "market_id", ForecastMarkets, "forecast_market_id", JoinKind.Inner),
+				    Dropped = Table.RemoveColumns(WithForecasts, {"forecast_market_id"}),
+				    ToUtc = (value) => if value = null then null else if Value.Is(value, type datetimezone) then DateTimeZone.RemoveZone(DateTimeZone.ToUtc(value)) else DateTime.From(value),
+				    ClosedUtc = Table.TransformColumns(Dropped, {{"closed_at", ToUtc, type datetime}}),
+				    WithCategory = Table.AddColumn(ClosedUtc, "Category", each if [event_slug] = null then "(none)" else Text.BeforeDelimiter([event_slug], "-"), type text),
+				    WithType = Table.AddColumn(WithCategory, "Question Type", each if [is_yes_no] = true then "Yes/No" else "Other", type text),
+				    WithLink = Table.AddColumn(WithType, "Polymarket Link", each if [event_slug] = null then null else "https://polymarket.com/event/" & [event_slug], type text),
+				    Renamed = Table.RenameColumns(WithLink, {{"question", "Question"}, {"is_neg_risk", "One Winner Event"}, {"winning_outcome", "Winning Outcome"}, {"final_volume_usd", "Final Volume (USD)"}, {"closed_at", "Closed At (UTC)"}}),
+				    Removed = Table.RemoveColumns(Renamed, {"is_yes_no"}),
+				    Typed = Table.TransformColumnTypes(Removed, {{"market_id", type text}, {"Question", type text}, {"event_slug", type text}, {"One Winner Event", type logical}, {"Winning Outcome", type text}, {"Final Volume (USD)", type number}})
+				in
+				    Typed
+
+	annotation PBI_ResultType = Table
+
