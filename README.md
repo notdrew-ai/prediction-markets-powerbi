@@ -75,9 +75,9 @@ The largest 24-hour bucket gap is 2.07 points (the pipeline reports "within 2.1"
 
 ## A caveat on the 7-day view
 
-A week before close, prices bunch up near 50%: 45% of 7-day forecasts are priced between 40% and 60%, against 27% at 24 hours. The 40–50% bucket holds 55,276 of them at an average price of 46.8%, and the first outcome won only 30.7% of the time, a 16-point miss.
+A week before close, prices bunch up near 50%: 45% of 7-day forecasts are priced between 40% and 60%, against 27% at 24 hours. The 40–50% bucket is the one far-off bucket the pipeline found: 55,276 forecasts at an average price of 46.8%, where the first outcome won only 30.7% of the time. The pipeline's [results](https://github.com/notdrew-ai/prediction-markets-pipeline#results) trace it mostly to soccer "will this team win?" markets whose prices had moved before the forecast, and leave the cause as an open question.
 
-The drill-through shows why. In lec, a soccer category, the six Austin FC vs. Club Puebla goal lines were all quoted between 46% and 56.5% a week before the game, including over 0.5 goals at 51.5% and over 5.5 goals at 51.0%. A real forecast wouldn't price those two the same; they look like the middle of an order book nobody had traded yet. So the report opens at 24 hours. The next step is to drop forecasts taken before a market's first trade, in the pipeline, and see what the 7-day numbers look like without them.
+The drill-through shows how flat some week-out prices are. In lec, the six Austin FC vs. Club Puebla goal lines were all quoted between 46% and 56.5% a week before the game, including over 0.5 goals at 51.5% and over 5.5 goals at 51.0%. A considered forecast wouldn't price those two the same. That's why the report opens at 24 hours, where every bucket is within 2.1 points.
 
 ## Open it
 
