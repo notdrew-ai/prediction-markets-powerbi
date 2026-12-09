@@ -1,0 +1,38 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.0.0/schema.json",
+  "name": "373ad272f86de6b41de9",
+  "position": {
+    "x": 410,
+    "y": 130,
+    "z": 4000,
+    "height": 120,
+    "width": 352,
+    "tabOrder": 4000
+  },
+  "visual": {
+    "visualType": "card",
+    "query": {
+      "queryState": {
+        "Values": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Forecasts"
+                    }
+                  },
+                  "Property": "Calibration Error (pts)"
+                }
+              },
+              "queryRef": "Forecasts.Calibration Error (pts)",
+              "nativeQueryRef": "Calibration Error (pts)"
+            }
+          ]
+        }
+      }
+    },
+    "drillFilterOtherVisuals": true
+  }
+}
