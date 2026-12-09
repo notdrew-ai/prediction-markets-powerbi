@@ -1,0 +1,175 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.0.0/schema.json",
+  "name": "c9d3846db14e8c9e6939",
+  "position": {
+    "x": 40,
+    "y": 270,
+    "z": 7000,
+    "height": 770,
+    "width": 1832,
+    "tabOrder": 7000
+  },
+  "visual": {
+    "visualType": "tableEx",
+    "query": {
+      "queryState": {
+        "Values": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Markets"
+                    }
+                  },
+                  "Property": "Question"
+                }
+              },
+              "queryRef": "Markets.Question",
+              "nativeQueryRef": "Question"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Markets"
+                    }
+                  },
+                  "Property": "Winning Outcome"
+                }
+              },
+              "queryRef": "Markets.Winning Outcome",
+              "nativeQueryRef": "Winning Outcome"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Markets"
+                    }
+                  },
+                  "Property": "Closed At (UTC)"
+                }
+              },
+              "queryRef": "Markets.Closed At (UTC)",
+              "nativeQueryRef": "Closed At (UTC)"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Horizon"
+                    }
+                  },
+                  "Property": "Horizon"
+                }
+              },
+              "queryRef": "Horizon.Horizon",
+              "nativeQueryRef": "Horizon"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Forecasts"
+                    }
+                  },
+                  "Property": "first_outcome_price"
+                }
+              },
+              "queryRef": "Forecasts.first_outcome_price",
+              "nativeQueryRef": "first_outcome_price",
+              "displayName": "Price of first outcome"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Forecasts"
+                    }
+                  },
+                  "Property": "first_outcome_won"
+                }
+              },
+              "queryRef": "Forecasts.first_outcome_won",
+              "nativeQueryRef": "first_outcome_won",
+              "displayName": "First outcome won (1 = yes)"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Markets"
+                    }
+                  },
+                  "Property": "Final Volume (USD)"
+                }
+              },
+              "queryRef": "Markets.Final Volume (USD)",
+              "nativeQueryRef": "Final Volume (USD)"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Markets"
+                    }
+                  },
+                  "Property": "Polymarket Link"
+                }
+              },
+              "queryRef": "Markets.Polymarket Link",
+              "nativeQueryRef": "Polymarket Link"
+            }
+          ]
+        }
+      }
+    },
+    "visualContainerObjects": {
+      "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Forecasts'"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "drillFilterOtherVisuals": true,
+    "objects": {
+      "values": [
+        {
+          "properties": {
+            "urlIcon": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}

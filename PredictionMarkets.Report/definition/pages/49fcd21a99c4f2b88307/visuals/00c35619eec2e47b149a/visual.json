@@ -1,0 +1,38 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.0.0/schema.json",
+  "name": "00c35619eec2e47b149a",
+  "position": {
+    "x": 780,
+    "y": 270,
+    "z": 8000,
+    "height": 130,
+    "width": 352,
+    "tabOrder": 8000
+  },
+  "visual": {
+    "visualType": "card",
+    "query": {
+      "queryState": {
+        "Values": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Forecasts"
+                    }
+                  },
+                  "Property": "Baseline Brier"
+                }
+              },
+              "queryRef": "Forecasts.Baseline Brier",
+              "nativeQueryRef": "Baseline Brier"
+            }
+          ]
+        }
+      }
+    },
+    "drillFilterOtherVisuals": true
+  }
+}
