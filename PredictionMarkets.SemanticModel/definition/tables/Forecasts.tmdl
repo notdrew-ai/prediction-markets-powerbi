@@ -82,6 +82,16 @@ table Forecasts
 		displayFolder: Ranking
 		lineageTag: b1e01df7-ff56-49fb-8a27-bd23a2913a5c
 
+	measure 'Calibration Error (min 1000 forecasts)' = IF ( [Forecast Count] >= 1000, [Calibration Error (pts)] )
+		formatString: 0.0
+		displayFolder: Ranking
+		lineageTag: 437125f9-2afa-4fb9-9471-3b82d6ffba51
+
+	measure 'Calibration Gap (min 200 forecasts)' = IF ( [Forecast Count] >= 200 && CALCULATE ( [Forecast Count], REMOVEFILTERS ( 'Price Bucket' ) ) >= 1000, [Calibration Gap (pts)] )
+		formatString: +0.0;-0.0;0.0
+		displayFolder: Ranking
+		lineageTag: 32356835-3a38-41b6-894f-c66f2e26ba81
+
 	column forecast_id
 		dataType: string
 		isHidden

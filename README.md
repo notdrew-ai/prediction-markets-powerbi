@@ -2,7 +2,7 @@
 
 A Power BI report on the [Prediction Markets Pipeline](https://github.com/notdrew-ai/prediction-markets-pipeline)'s dbt marts in Databricks. It shows how well Polymarket prices predicted what happened, by horizon, question type and category.
 
-**Status (December 2026):** the semantic model is done and reproduces the pipeline's published numbers. The report pages are next.
+**Status (December 2026):** the semantic model and three report pages are done. The model reproduces the pipeline's published numbers.
 
 It's saved as a Power BI Project (PBIP): the model is in TMDL and the report in PBIR, so every table, relationship, measure and visual is a readable text file in Git.
 
@@ -12,6 +12,22 @@ flowchart LR
     B --> C[Databricks<br/>dbt marts]
     C --> D[This Power BI report]
 ```
+
+## The report
+
+Three pages. The first two open at the 24-hour horizon, with a slicer for 7 days; the third is a drill-through that keeps their filters.
+
+**1. Calibration.** Each dot is a 10-point price bucket, sized by its number of forecasts. A dot on the diagonal means the price matched how often the first outcome won. Above the diagonal (blue) outcomes won more often than priced; below it (red), less often. Slicers for horizon, question type and close month.
+
+![Calibration page: ten price buckets along the diagonal, 596,319 forecasts, Brier score 0.149 against a 0.218 baseline](docs/images/calibration.jpg)
+
+**2. Where prices miss.** Categories ranked by calibration error (a category needs 1,000+ forecasts to be ranked), and a matrix of win rate minus price by category and price bucket, red where outcomes won less often than priced.
+
+![Where prices miss page: categories ranked by calibration error, and a red-to-blue matrix of gaps by price bucket](docs/images/where-prices-miss.jpg)
+
+**3. Market detail.** A drill-through page: right-click a category on page 2 and choose Drill through to list its forecasts, each with a link to the market on Polymarket. The screenshot shows cfb (college football) at 24 hours.
+
+![Market detail page for cfb at 24 hours: 12,276 forecasts, one row per forecast with its price, result and Polymarket link](docs/images/market-detail.jpg)
 
 ## The model
 
@@ -41,6 +57,8 @@ Each dimension filters Forecasts one-to-many, in one direction. Auto date/time i
 | Skill Score | 1 − Brier / Baseline; above 0 beats always guessing the base rate |
 | Brier Score (3 months), Brier Change vs Prior Month | time intelligence on the close date |
 | Category Rank | categories ranked by Calibration Error |
+| Calibration Error (min 1000 forecasts) | Calibration Error, blank for a category with fewer than 1,000 forecasts; ranks page 2's bar chart |
+| Calibration Gap (min 200 forecasts) | Calibration Gap for one category and price bucket, shown when the cell has 200+ forecasts and its category 1,000+ |
 
 The definitions follow the pipeline's [ADR 0007](https://github.com/notdrew-ai/prediction-markets-pipeline/blob/main/docs/decisions/0007-scoring-forecasts.md).
 
@@ -54,6 +72,12 @@ The query in `PredictionMarkets.SemanticModel/DAXQueries/Query 1.dax` (DAX query
 | 7 days | 251,872 | 0.173 | 0.216 | 0.200 |
 
 The largest 24-hour bucket gap is 2.07 points (the pipeline reports "within 2.1"), and the Yes/No and other question splits match too (337,113 and 259,206 forecasts at 24 hours).
+
+## A caveat on the 7-day view
+
+A week before close, prices bunch up near 50%: 45% of 7-day forecasts are priced between 40% and 60%, against 27% at 24 hours. The 40–50% bucket holds 55,276 of them at an average price of 46.8%, and the first outcome won only 30.7% of the time, a 16-point miss.
+
+The drill-through shows why. In lec, a soccer category, the six Austin FC vs. Club Puebla goal lines were all quoted between 46% and 56.5% a week before the game, including over 0.5 goals at 51.5% and over 5.5 goals at 51.0%. A real forecast wouldn't price those two the same; they look like the middle of an order book nobody had traded yet. So the report opens at 24 hours. The next step is to drop forecasts taken before a market's first trade, in the pipeline, and see what the 7-day numbers look like without them.
 
 ## Open it
 
@@ -69,7 +93,7 @@ The two connection parameters hold placeholders in Git. CI fails a pull request 
 
 ## How I built this
 
-The semantic model (TMDL and DAX) was written with Claude, Anthropic's AI assistant, and checked against the pipeline's published numbers before the first commit. I'm building the report pages in Power BI Desktop.
+The semantic model (TMDL and DAX) and the three report pages (PBIR) were written with Claude, Anthropic's AI assistant, and checked in Power BI Desktop against the pipeline's published numbers.
 
 ## Data
 

@@ -1,0 +1,38 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.0.0/schema.json",
+  "name": "b68cad6d3109acaf5e6c",
+  "position": {
+    "x": 1520,
+    "y": 270,
+    "z": 10000,
+    "height": 130,
+    "width": 352,
+    "tabOrder": 10000
+  },
+  "visual": {
+    "visualType": "card",
+    "query": {
+      "queryState": {
+        "Values": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Forecasts"
+                    }
+                  },
+                  "Property": "Largest Bucket Gap (pts)"
+                }
+              },
+              "queryRef": "Forecasts.Largest Bucket Gap (pts)",
+              "nativeQueryRef": "Largest Bucket Gap (pts)"
+            }
+          ]
+        }
+      }
+    },
+    "drillFilterOtherVisuals": true
+  }
+}
